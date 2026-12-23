@@ -47,6 +47,11 @@ def sqs():
 
 if not os.getenv("DB_HOST"):
     db.init_sqlite()
+    db.reset_conn()  # do not share the start-up connection with forked workers
+
+# Load the ML-KEM key pair once, before gunicorn forks (--preload), so every
+# worker process holds the SAME key pair.
+pq.load_keys()
 
 
 @app.before_request

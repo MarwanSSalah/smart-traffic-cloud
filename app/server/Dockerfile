@@ -18,4 +18,4 @@ EXPOSE 8000
 # Health checks are defined by the ALB target group and the ECS task definition.
 
 # Default = API. The worker task overrides the command with: python worker.py
-CMD ["gunicorn", "-w", "2", "--threads", "4", "-b", "0.0.0.0:8000", "--access-logfile", "-", "app:app"]
+CMD ["gunicorn", "--preload", "-w", "2", "--threads", "4", "-b", "0.0.0.0:8000", "--access-logfile", "-", "app:app"]
