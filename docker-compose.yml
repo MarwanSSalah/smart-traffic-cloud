@@ -1,0 +1,16 @@
+# Local run of the whole system (no AWS needed):
+#   docker compose up --build      then open http://localhost:8080
+services:
+  server:
+    build: ./app/server
+    environment:
+      APP_VERSION: local
+  client:
+    build: ./app/client
+  lb:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./app/lb/lb.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "8080:80"
+    depends_on: [server, client]

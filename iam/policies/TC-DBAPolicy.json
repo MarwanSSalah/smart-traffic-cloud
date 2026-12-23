@@ -1,0 +1,57 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ViewDatabasesAndNetwork",
+      "Effect": "Allow",
+      "Action": [
+        "rds:Describe*",
+        "rds:ListTagsForResource",
+        "ec2:Describe*",
+        "cloudwatch:GetMetricData",
+        "cloudwatch:ListMetrics",
+        "cloudwatch:GetMetricStatistics"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "ManageTrafficDbOnly",
+      "Effect": "Allow",
+      "Action": [
+        "rds:CreateDBSnapshot",
+        "rds:RebootDBInstance",
+        "rds:ModifyDBInstance",
+        "rds:StartDBInstance",
+        "rds:StopDBInstance"
+      ],
+      "Resource": [
+        "arn:aws:rds:__REGION__:__ACCOUNT_ID__:db:tc-db",
+        "arn:aws:rds:__REGION__:__ACCOUNT_ID__:snapshot:tc-db-*"
+      ]
+    },
+    {
+      "Sid": "ReadDbMasterSecret",
+      "Effect": "Allow",
+      "Action": [
+        "secretsmanager:GetSecretValue",
+        "secretsmanager:DescribeSecret"
+      ],
+      "Resource": "arn:aws:secretsmanager:__REGION__:__ACCOUNT_ID__:secret:rds!db-*"
+    },
+    {
+      "Sid": "ConnectToJumpServerOnly",
+      "Effect": "Allow",
+      "Action": [
+        "ec2-instance-connect:SendSSHPublicKey",
+        "ec2:StartInstances",
+        "ec2:StopInstances"
+      ],
+      "Resource": "arn:aws:ec2:__REGION__:__ACCOUNT_ID__:instance/*",
+      "Condition": {
+        "StringEquals": {
+          "aws:ResourceTag/Role": "jump"
+        }
+      }
+    }
+  ]
+}

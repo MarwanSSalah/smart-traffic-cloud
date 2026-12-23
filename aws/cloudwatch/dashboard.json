@@ -1,0 +1,384 @@
+{
+  "widgets": [
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 0,
+      "width": 8,
+      "height": 6,
+      "properties": {
+        "title": "ALB requests",
+        "region": "__REGION__",
+        "view": "timeSeries",
+        "stacked": false,
+        "period": 60,
+        "metrics": [
+          [
+            "AWS/ApplicationELB",
+            "RequestCount",
+            "LoadBalancer",
+            "__ALB_DIM__",
+            {
+              "stat": "Sum"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 8,
+      "y": 0,
+      "width": 8,
+      "height": 6,
+      "properties": {
+        "title": "ALB HTTP 4xx / 5xx",
+        "region": "__REGION__",
+        "view": "timeSeries",
+        "stacked": false,
+        "period": 60,
+        "metrics": [
+          [
+            "AWS/ApplicationELB",
+            "HTTPCode_Target_4XX_Count",
+            "LoadBalancer",
+            "__ALB_DIM__",
+            {
+              "stat": "Sum"
+            }
+          ],
+          [
+            "AWS/ApplicationELB",
+            "HTTPCode_Target_5XX_Count",
+            "LoadBalancer",
+            "__ALB_DIM__",
+            {
+              "stat": "Sum"
+            }
+          ],
+          [
+            "AWS/ApplicationELB",
+            "HTTPCode_ELB_5XX_Count",
+            "LoadBalancer",
+            "__ALB_DIM__",
+            {
+              "stat": "Sum"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 16,
+      "y": 0,
+      "width": 8,
+      "height": 6,
+      "properties": {
+        "title": "ALB response time (p95)",
+        "region": "__REGION__",
+        "view": "timeSeries",
+        "stacked": false,
+        "period": 60,
+        "metrics": [
+          [
+            "AWS/ApplicationELB",
+            "TargetResponseTime",
+            "LoadBalancer",
+            "__ALB_DIM__",
+            {
+              "stat": "p95"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 6,
+      "width": 8,
+      "height": 6,
+      "properties": {
+        "title": "ECS CPU %",
+        "region": "__REGION__",
+        "view": "timeSeries",
+        "stacked": false,
+        "period": 60,
+        "metrics": [
+          [
+            "AWS/ECS",
+            "CPUUtilization",
+            "ClusterName",
+            "tc-cluster",
+            "ServiceName",
+            "tc-api-svc",
+            {
+              "stat": "Average",
+              "label": "tc-api-svc"
+            }
+          ],
+          [
+            "AWS/ECS",
+            "CPUUtilization",
+            "ClusterName",
+            "tc-cluster",
+            "ServiceName",
+            "tc-worker-svc",
+            {
+              "stat": "Average",
+              "label": "tc-worker-svc"
+            }
+          ],
+          [
+            "AWS/ECS",
+            "CPUUtilization",
+            "ClusterName",
+            "tc-cluster",
+            "ServiceName",
+            "tc-client-svc",
+            {
+              "stat": "Average",
+              "label": "tc-client-svc"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 8,
+      "y": 6,
+      "width": 8,
+      "height": 6,
+      "properties": {
+        "title": "ECS memory %",
+        "region": "__REGION__",
+        "view": "timeSeries",
+        "stacked": false,
+        "period": 60,
+        "metrics": [
+          [
+            "AWS/ECS",
+            "MemoryUtilization",
+            "ClusterName",
+            "tc-cluster",
+            "ServiceName",
+            "tc-api-svc",
+            {
+              "stat": "Average",
+              "label": "tc-api-svc"
+            }
+          ],
+          [
+            "AWS/ECS",
+            "MemoryUtilization",
+            "ClusterName",
+            "tc-cluster",
+            "ServiceName",
+            "tc-worker-svc",
+            {
+              "stat": "Average",
+              "label": "tc-worker-svc"
+            }
+          ],
+          [
+            "AWS/ECS",
+            "MemoryUtilization",
+            "ClusterName",
+            "tc-cluster",
+            "ServiceName",
+            "tc-client-svc",
+            {
+              "stat": "Average",
+              "label": "tc-client-svc"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 16,
+      "y": 6,
+      "width": 8,
+      "height": 6,
+      "properties": {
+        "title": "SQS queue depth (ingestion backlog)",
+        "region": "__REGION__",
+        "view": "timeSeries",
+        "stacked": false,
+        "period": 60,
+        "metrics": [
+          [
+            "AWS/SQS",
+            "ApproximateNumberOfMessagesVisible",
+            "QueueName",
+            "tc-violations",
+            {
+              "stat": "Maximum",
+              "label": "waiting"
+            }
+          ],
+          [
+            "AWS/SQS",
+            "NumberOfMessagesDeleted",
+            "QueueName",
+            "tc-violations",
+            {
+              "stat": "Sum",
+              "label": "processed"
+            }
+          ],
+          [
+            "AWS/SQS",
+            "ApproximateNumberOfMessagesVisible",
+            "QueueName",
+            "tc-violations-dlq",
+            {
+              "stat": "Maximum",
+              "label": "DLQ"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 12,
+      "width": 8,
+      "height": 6,
+      "properties": {
+        "title": "Evidence photos stored (Lambda metric)",
+        "region": "__REGION__",
+        "view": "timeSeries",
+        "stacked": true,
+        "period": 60,
+        "metrics": [
+          [
+            "SmartTraffic",
+            "EvidenceStored",
+            "ViolationType",
+            "SPEEDING",
+            {
+              "stat": "Sum",
+              "label": "SPEEDING"
+            }
+          ],
+          [
+            "SmartTraffic",
+            "EvidenceStored",
+            "ViolationType",
+            "RED_LIGHT",
+            {
+              "stat": "Sum",
+              "label": "RED_LIGHT"
+            }
+          ],
+          [
+            "SmartTraffic",
+            "EvidenceStored",
+            "ViolationType",
+            "BUS_LANE",
+            {
+              "stat": "Sum",
+              "label": "BUS_LANE"
+            }
+          ],
+          [
+            "SmartTraffic",
+            "EvidenceStored",
+            "ViolationType",
+            "NO_SEATBELT",
+            {
+              "stat": "Sum",
+              "label": "NO_SEATBELT"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 8,
+      "y": 12,
+      "width": 8,
+      "height": 6,
+      "properties": {
+        "title": "Lambda invocations / errors",
+        "region": "__REGION__",
+        "view": "timeSeries",
+        "stacked": false,
+        "period": 60,
+        "metrics": [
+          [
+            "AWS/Lambda",
+            "Invocations",
+            "FunctionName",
+            "tc-evidence-alert",
+            {
+              "stat": "Sum"
+            }
+          ],
+          [
+            "AWS/Lambda",
+            "Errors",
+            "FunctionName",
+            "tc-evidence-alert",
+            {
+              "stat": "Sum"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 16,
+      "y": 12,
+      "width": 8,
+      "height": 6,
+      "properties": {
+        "title": "RDS CPU % / connections",
+        "region": "__REGION__",
+        "view": "timeSeries",
+        "stacked": false,
+        "period": 60,
+        "metrics": [
+          [
+            "AWS/RDS",
+            "CPUUtilization",
+            "DBInstanceIdentifier",
+            "tc-db",
+            {
+              "stat": "Average"
+            }
+          ],
+          [
+            "AWS/RDS",
+            "DatabaseConnections",
+            "DBInstanceIdentifier",
+            "tc-db",
+            {
+              "stat": "Average"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "type": "log",
+      "x": 0,
+      "y": 18,
+      "width": 24,
+      "height": 6,
+      "properties": {
+        "region": "__REGION__",
+        "title": "Tickets created (worker logs)",
+        "query": "SOURCE '/ecs/tc-worker' | fields @timestamp, @message | filter @message like /ticket_created/ | sort @timestamp desc | limit 20",
+        "view": "table"
+      }
+    }
+  ]
+}

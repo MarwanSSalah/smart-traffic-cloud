@@ -1,0 +1,21 @@
+#!/bin/bash
+# Boot script used by ALL three clouds (same code, different provider).
+# Installs Docker and runs a small "edge ingestion node" web page.
+set -e
+if command -v apt-get >/dev/null; then
+  apt-get update -y && apt-get install -y docker.io
+else
+  dnf install -y docker
+fi
+systemctl enable --now docker
+mkdir -p /opt/edge
+cat > /opt/edge/index.html <<'HTML'
+<!doctype html><html><head><meta charset="utf-8"><title>Smart Traffic Edge Node - ${cloud}</title>
+<style>body{font-family:system-ui;background:#0d1117;color:#e6edf3;display:grid;place-items:center;height:100vh;margin:0}
+.c{border:1px solid #2a313c;border-radius:12px;padding:32px 40px;background:#161b22}h1{margin:0 0 8px}b{color:#3fb950}</style></head>
+<body><div class="c"><h1>Smart City Traffic - Edge Ingestion Node</h1>
+<p>Cloud provider: <b>${cloud}</b></p><p>Region: <b>${region}</b></p>
+<p>Evidence bucket: <b>${bucket}</b></p><p>Deployed by: <b>Terraform (one codebase, three clouds)</b></p></div></body></html>
+HTML
+echo '{"status":"ok","cloud":"${cloud}","region":"${region}"}' > /opt/edge/health
+docker run -d --restart always --name edge -p 80:80 -v /opt/edge:/usr/share/nginx/html:ro nginx:1.27-alpine

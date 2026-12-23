@@ -1,0 +1,102 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ConsoleReadOnlyListing",
+      "Effect": "Allow",
+      "Action": [
+        "ecs:List*",
+        "ecs:Describe*",
+        "ecr:DescribeRepositories",
+        "ecr:GetAuthorizationToken",
+        "logs:DescribeLogGroups",
+        "cloudwatch:GetMetricData",
+        "cloudwatch:ListMetrics",
+        "cloudwatch:GetMetricStatistics",
+        "elasticloadbalancing:Describe*",
+        "ec2:DescribeVpcs",
+        "ec2:DescribeSubnets",
+        "ec2:DescribeSecurityGroups"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "PushPullServerImageOnly",
+      "Effect": "Allow",
+      "Action": [
+        "ecr:BatchCheckLayerAvailability",
+        "ecr:BatchGetImage",
+        "ecr:GetDownloadUrlForLayer",
+        "ecr:InitiateLayerUpload",
+        "ecr:UploadLayerPart",
+        "ecr:CompleteLayerUpload",
+        "ecr:PutImage",
+        "ecr:ListImages",
+        "ecr:DescribeImages"
+      ],
+      "Resource": "arn:aws:ecr:__REGION__:__ACCOUNT_ID__:repository/tc-server"
+    },
+    {
+      "Sid": "DeployApiAndWorkerOnly",
+      "Effect": "Allow",
+      "Action": [
+        "ecs:UpdateService"
+      ],
+      "Resource": [
+        "arn:aws:ecs:__REGION__:__ACCOUNT_ID__:service/tc-cluster/tc-api-svc",
+        "arn:aws:ecs:__REGION__:__ACCOUNT_ID__:service/tc-cluster/tc-worker-svc"
+      ]
+    },
+    {
+      "Sid": "IngestionQueues",
+      "Effect": "Allow",
+      "Action": [
+        "sqs:GetQueueAttributes",
+        "sqs:GetQueueUrl",
+        "sqs:ListQueues",
+        "sqs:SendMessage",
+        "sqs:ReceiveMessage",
+        "sqs:StartMessageMoveTask",
+        "sqs:ListDeadLetterSourceQueues"
+      ],
+      "Resource": [
+        "arn:aws:sqs:__REGION__:__ACCOUNT_ID__:tc-violations",
+        "arn:aws:sqs:__REGION__:__ACCOUNT_ID__:tc-violations-dlq"
+      ]
+    },
+    {
+      "Sid": "ListQueuesConsole",
+      "Effect": "Allow",
+      "Action": [
+        "sqs:ListQueues",
+        "sns:ListTopics"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "CitationTopic",
+      "Effect": "Allow",
+      "Action": [
+        "sns:GetTopicAttributes",
+        "sns:ListSubscriptionsByTopic",
+        "sns:Publish"
+      ],
+      "Resource": "arn:aws:sns:__REGION__:__ACCOUNT_ID__:tc-citations"
+    },
+    {
+      "Sid": "ReadBackendLogs",
+      "Effect": "Allow",
+      "Action": [
+        "logs:GetLogEvents",
+        "logs:FilterLogEvents",
+        "logs:DescribeLogStreams"
+      ],
+      "Resource": [
+        "arn:aws:logs:__REGION__:__ACCOUNT_ID__:log-group:/ecs/tc-api",
+        "arn:aws:logs:__REGION__:__ACCOUNT_ID__:log-group:/ecs/tc-api:*",
+        "arn:aws:logs:__REGION__:__ACCOUNT_ID__:log-group:/ecs/tc-worker",
+        "arn:aws:logs:__REGION__:__ACCOUNT_ID__:log-group:/ecs/tc-worker:*"
+      ]
+    }
+  ]
+}

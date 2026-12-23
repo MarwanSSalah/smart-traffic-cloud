@@ -1,0 +1,66 @@
+{
+  "family": "tc-worker",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": [
+    "FARGATE"
+  ],
+  "cpu": "256",
+  "memory": "512",
+  "runtimePlatform": {
+    "cpuArchitecture": "X86_64",
+    "operatingSystemFamily": "LINUX"
+  },
+  "executionRoleArn": "arn:aws:iam::__ACCOUNT_ID__:role/tc-ecs-execution-role",
+  "taskRoleArn": "arn:aws:iam::__ACCOUNT_ID__:role/tc-worker-task-role",
+  "containerDefinitions": [
+    {
+      "name": "worker",
+      "image": "__ACCOUNT_ID__.dkr.ecr.__REGION__.amazonaws.com/tc-server:latest",
+      "essential": true,
+      "command": [
+        "python",
+        "worker.py"
+      ],
+      "environment": [
+        {
+          "name": "AWS_REGION",
+          "value": "__REGION__"
+        },
+        {
+          "name": "DB_HOST",
+          "value": "__DB_ENDPOINT__"
+        },
+        {
+          "name": "DB_USER",
+          "value": "admin"
+        },
+        {
+          "name": "DB_NAME",
+          "value": "traffic"
+        },
+        {
+          "name": "QUEUE_URL",
+          "value": "https://sqs.__REGION__.amazonaws.com/__ACCOUNT_ID__/tc-violations"
+        },
+        {
+          "name": "CITATIONS_TOPIC_ARN",
+          "value": "arn:aws:sns:__REGION__:__ACCOUNT_ID__:tc-citations"
+        }
+      ],
+      "secrets": [
+        {
+          "name": "DB_PASSWORD",
+          "valueFrom": "__RDS_SECRET_ARN__:password::"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/tc-worker",
+          "awslogs-region": "__REGION__",
+          "awslogs-stream-prefix": "ecs"
+        }
+      }
+    }
+  ]
+}

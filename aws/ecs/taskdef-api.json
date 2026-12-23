@@ -1,0 +1,94 @@
+{
+  "family": "tc-api",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": [
+    "FARGATE"
+  ],
+  "cpu": "256",
+  "memory": "512",
+  "runtimePlatform": {
+    "cpuArchitecture": "X86_64",
+    "operatingSystemFamily": "LINUX"
+  },
+  "executionRoleArn": "arn:aws:iam::__ACCOUNT_ID__:role/tc-ecs-execution-role",
+  "taskRoleArn": "arn:aws:iam::__ACCOUNT_ID__:role/tc-api-task-role",
+  "containerDefinitions": [
+    {
+      "name": "api",
+      "image": "__ACCOUNT_ID__.dkr.ecr.__REGION__.amazonaws.com/tc-server:latest",
+      "essential": true,
+      "portMappings": [
+        {
+          "containerPort": 8000,
+          "protocol": "tcp"
+        }
+      ],
+      "environment": [
+        {
+          "name": "AWS_REGION",
+          "value": "__REGION__"
+        },
+        {
+          "name": "DB_HOST",
+          "value": "__DB_ENDPOINT__"
+        },
+        {
+          "name": "DB_USER",
+          "value": "admin"
+        },
+        {
+          "name": "DB_NAME",
+          "value": "traffic"
+        },
+        {
+          "name": "QUEUE_URL",
+          "value": "https://sqs.__REGION__.amazonaws.com/__ACCOUNT_ID__/tc-violations"
+        },
+        {
+          "name": "EVIDENCE_BUCKET",
+          "value": "tc-evidence-__ACCOUNT_ID__"
+        },
+        {
+          "name": "ASSETS_BASE_URL",
+          "value": "https://tc-assets-__ACCOUNT_ID__.s3.amazonaws.com/assets"
+        },
+        {
+          "name": "APP_VERSION",
+          "value": "manual"
+        }
+      ],
+      "secrets": [
+        {
+          "name": "DB_PASSWORD",
+          "valueFrom": "__RDS_SECRET_ARN__:password::"
+        },
+        {
+          "name": "PQ_EK_B64",
+          "valueFrom": "__PQ_SECRET_ARN__:PQ_EK_B64::"
+        },
+        {
+          "name": "PQ_DK_B64",
+          "valueFrom": "__PQ_SECRET_ARN__:PQ_DK_B64::"
+        }
+      ],
+      "healthCheck": {
+        "command": [
+          "CMD-SHELL",
+          "python -c \"import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/api/health',timeout=3)\" || exit 1"
+        ],
+        "interval": 30,
+        "timeout": 5,
+        "retries": 3,
+        "startPeriod": 20
+      },
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/tc-api",
+          "awslogs-region": "__REGION__",
+          "awslogs-stream-prefix": "ecs"
+        }
+      }
+    }
+  ]
+}

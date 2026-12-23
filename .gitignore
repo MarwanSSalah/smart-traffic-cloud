@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+test-results.xml
+stats.json
+*.pem
+.env
+# Terraform
+iac/multicloud/.terraform/
+iac/multicloud/*.tfstate*
+iac/multicloud/terraform.tfvars
+iac/multicloud/*.plan
+iac/multicloud/.terraform.lock.hcl
