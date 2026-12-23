@@ -10,7 +10,7 @@ import os
 import sqlite3
 import threading
 
-FINES_EGP = {"SPEEDING": 500, "RED_LIGHT": 1000, "BUS_LANE": 300, "NO_SEATBELT": 200}
+FINES_EGP = {"SPEEDING": 1, "RED_LIGHT": 1000, "BUS_LANE": 300, "NO_SEATBELT": 200}
 
 _local = threading.local()
 
