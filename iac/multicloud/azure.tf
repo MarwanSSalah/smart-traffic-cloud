@@ -104,7 +104,7 @@ resource "azurerm_linux_virtual_machine" "edge" {
   name                  = "${var.name}-azure"
   resource_group_name   = azurerm_resource_group.edge[0].name
   location              = azurerm_resource_group.edge[0].location
-  size                  = "Standard_B1s"
+  size                  = var.azure_vm_size
   admin_username        = "azureuser"
   network_interface_ids = [azurerm_network_interface.edge[0].id]
   custom_data = base64encode(templatefile("${path.module}/edge-node.sh.tftpl", {

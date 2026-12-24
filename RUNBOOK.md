@@ -15,7 +15,7 @@ Region: **us-east-1** for everything on AWS.
 | Domain on Cloudflare (Free plan) | Lab 7 Step 3. Nameservers must show **Active** |
 | GitHub account | new repo `smart-traffic-cloud` |
 | Laptop tools | Git, Python 3.11+, (bonus) Terraform, Azure CLI, gcloud |
-| Azure for Students + GCP free trial | only for the multi-cloud bonus |
+| Azure for Students + GCP project (BigQuery sandbox, no card) | only for the multi-cloud bonus |
 
 ### Cost while running (≈ $0.16/hour ≈ $4/day)
 | Item | ~$/hour |
@@ -100,7 +100,7 @@ aws rds describe-db-instances    # frontend-dev1 -> AccessDenied
 
 ## STEP 2 - Cloud architecture & mock applications (3 h, mostly waiting)
 
-Architecture: edge cameras → **Cloudflare** (WAF, DDoS, Access) → **ALB** (public subnets) →
+Architecture: edge cameras → **Cloudflare** (WAF, DDoS, Tunnel) → **ALB** (public subnets) →
 **ECS Fargate** client + API (private subnets) → **SQS** → worker tasks → **RDS MySQL** (data subnets) + **S3** evidence + **SNS** citations.
 **Jump server** in a public subnet is the only admin path to the DB and the internal servers.
 
@@ -240,14 +240,11 @@ Security → WAF:
 |---|---|---|
 | block-sqli | `(lower(url_decode(http.request.uri.query)) contains "union select") or (lower(url_decode(http.request.uri.query)) contains "' or 1=1")` | Block |
 | block-xss-traversal | `(lower(url_decode(http.request.uri.query)) contains "<script") or (url_decode(http.request.uri.query) contains "../")` | Block |
-| block-scanners | `(lower(http.user_agent) contains "sqlmap") or (lower(http.user_agent) contains "nikto")` | Block |
-| api-methods-only | `(http.host eq "traffic.<domain>" and not http.request.method in {"GET" "POST"})` | Block |
-| admin-geo | `(http.request.uri.path eq "/admin" and ip.src.country ne "EG")` | Managed Challenge |
+| block-scanners-ai-bots | `(lower(http.user_agent) contains "sqlmap") or (lower(http.user_agent) contains "nikto")` | Block |
 
 - Security → Bots → **Block AI bots** On (keep *Bot Fight Mode* **Off**, it can block the GitHub smoke test).
 - **Rate limiting rules**:
-  - `login-bruteforce`: `http.request.uri.path eq "/api/login" and http.request.method eq "POST"` → 5 req / 10 s per IP → Block 10 s
-  - `ingest-flood`: `http.request.uri.path eq "/api/violations"` → 50 req / 10 s per IP → Block 10 s
+  - `login-and-ingest-flood`: `/api/login` and `/api/violations`, 25 req / 10 s per IP, Block 10 s
 
 Run `bash tools/attacks.sh https://traffic.<domain>` again 📸 **S4-06** (after: 403s and 429s)
 📸 **S4-07** custom rules list 📸 **S4-08** rate limit rules 📸 **S4-09** Security → Events showing blocks
@@ -258,23 +255,13 @@ Security → DDoS → **HTTP DDoS attack protection** (always on, managed rulese
 Security → Settings → Security level + show **I'm Under Attack** switch 📸 **S4-11**
 The `ingest-flood` rate limit from 4.2 = your L7 flood test: `python tools/edge_simulator.py --url https://traffic.<domain> -n 80 --rate 40 --no-photo` → 429s appear 📸 **S4-12**
 
-### 4.4 Agent-based protection (Cloudflare Zero Trust + WARP agent)
-1. Cloudflare dashboard → **Zero Trust** → choose a team name, Free plan.
-2. Settings → WARP Client → **Device enrollment permissions** → Allow your email.
-3. Install the **Cloudflare One / WARP** agent on your laptop → Preferences → Account → Login to Cloudflare Zero Trust → team name → email code. Mode: **Gateway with WARP**.
-4. Settings → Network → **Proxy** On (TCP). Settings → WARP Client → Device posture → add **WARP** check.
-5. Access → Applications → Add → **Self-hosted**: `ops.<domain>`.
-   Policy `operators`: Action Allow, Include **Emails** = your email, **Require** → Device posture **WARP**.
-   Identity: One-time PIN.
-6. Gateway → Firewall policies → DNS → block **Security risks** category (protects operator devices).
+### 4.4 Agent-based protection (Cloudflare Tunnel)
+Run the `cloudflared` agent on the jump server. It opens an outgoing connection, so the dashboard needs no open port.
+1. `cloudflared tunnel login`, then `cloudflared tunnel create tc-ops`
+2. In `/etc/cloudflared/config.yml` send `ops.<domain>` `/api/` to `http://api.tc.local:8000` and the rest to `http://client.tc.local:80`
+3. `cloudflared tunnel route dns tc-ops ops.<domain>`, then `sudo cloudflared service install`
 
-Tests:
-- WARP **off** → open `https://ops.<domain>` → **blocked** 📸 **S4-13**
-- WARP **on** → email PIN → dashboard opens 📸 **S4-14**
-- Zero Trust → Logs → Access (allowed + blocked) 📸 **S4-15**; My Team → Devices (your laptop) 📸 **S4-16**
-- Gateway → DNS logs blocked domain (e.g. test `malware.testcategory.com`) 📸 **S4-17**
-
-The dashboard calls `/api/*` on the `ops` host, so it works through Access. Edge cameras use the `traffic` host (WAF + rate limits).
+Test: agent running = 200, `sudo systemctl stop cloudflared` = 530, started again = 200.
 
 ### 4.5 Post-quantum TLS (supports the PQ bonus)
 Chrome → `https://traffic.<domain>` → DevTools → **Security** tab → Connection: key exchange **X25519MLKEM768**
@@ -310,7 +297,7 @@ bash tools/chaos.sh 3                                    # poison message ends i
 ```bash
 bash tools/cleanup.sh --iam
 ```
-Cloudflare: delete the `traffic`/`ops` DNS records and the Access application. Delete the GitHub secret.
+Cloudflare: delete the `traffic`/`ops` DNS records and the Tunnel. Delete the GitHub secret.
 📸 **S5-10** cleanup output "Leftover check" all 0
 📸 **S5-11** ECS clusters empty, 📸 **S5-12** EC2 instances terminated, 📸 **S5-13** RDS empty, 📸 **S5-14** VPC list (only default)
 📸 **S5-15** Billing → Bills next day
@@ -322,7 +309,6 @@ On your laptop:
 ```bash
 az login && az account show --query id -o tsv
 gcloud auth application-default login && gcloud config set project <project-id>
-gcloud services enable compute.googleapis.com storage.googleapis.com
 aws configure sso   # or use your admin user's short-lived credentials
 cd iac/multicloud && cp terraform.tfvars.example terraform.tfvars   # fill it in
 terraform init && terraform fmt -check && terraform validate

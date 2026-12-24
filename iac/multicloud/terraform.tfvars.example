@@ -7,3 +7,6 @@ gcp_project_id        = "my-gcp-project-123456"                # gcloud config g
 enable_aws   = true
 enable_azure = true
 enable_gcp   = true
+enable_gcp_vm = false # true only if the GCP project has billing
+
+# azure_location = "..." # a region your Azure for Students policy allows

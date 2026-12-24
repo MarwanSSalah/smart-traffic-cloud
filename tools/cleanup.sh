@@ -26,6 +26,12 @@ for fam in tc-client tc-api tc-worker; do
 done
 aws ecs delete-cluster --cluster tc-cluster >/dev/null 2>&1 && echo "  deleted tc-cluster"
 
+say "Private service names (Cloud Map tc.local)"
+for id in $(aws servicediscovery list-services --filters Name=NAMESPACE_ID,Values=${NS:-none} --query 'Services[].Id' --output text 2>/dev/null); do
+  for i in 1 2 3 4 5 6; do aws servicediscovery delete-service --id $id 2>/dev/null && echo "  deleted $id" && break; sleep 10; done
+done
+[ -n "${NS:-}" ] && aws servicediscovery delete-namespace --id $NS >/dev/null 2>&1 && sleep 45 && echo "  deleted namespace $NS"
+
 say "Load balancer + target groups"
 ALB=$(aws elbv2 describe-load-balancers --names tc-alb --query 'LoadBalancers[0].LoadBalancerArn' --output text 2>/dev/null)
 if [ -n "$ALB" ] && [ "$ALB" != "None" ]; then

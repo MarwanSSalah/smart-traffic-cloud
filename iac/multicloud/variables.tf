@@ -27,6 +27,11 @@ variable "enable_gcp" {
   type    = bool
   default = true
 }
+variable "enable_gcp_vm" {
+  description = "Also create the GCP VM and bucket (needs a billing account)"
+  type        = bool
+  default     = false
+}
 
 # ---------- AWS
 variable "aws_region" {
@@ -41,8 +46,13 @@ variable "azure_subscription_id" {
   default     = null
 }
 variable "azure_location" {
+  description = "Azure for Students only allows some regions (Policy > Assignments)"
+  type        = string
+  default     = "eastus"
+}
+variable "azure_vm_size" {
   type    = string
-  default = "eastus"
+  default = "Standard_B1s"
 }
 
 # ---------- GCP

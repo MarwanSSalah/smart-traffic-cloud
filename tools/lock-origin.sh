@@ -8,7 +8,7 @@ set -euo pipefail
 REGION=${REGION:-us-east-1}; export AWS_DEFAULT_REGION=$REGION
 source ~/tc-ids.env
 ORIGIN_SECRET=${ORIGIN_SECRET:?set ORIGIN_SECRET (same value as in the Cloudflare transform rule)}
-OPS_HOST=${OPS_HOST:?set OPS_HOST=ops.<your-domain> (dashboard hostname protected by Cloudflare Access)}
+OPS_HOST=${OPS_HOST:?set OPS_HOST=ops.<your-domain> (dashboard hostname served by the Cloudflare Tunnel)}
 
 echo "== Layer 1: Cloudflare IP prefix list on the ALB security group"
 PL=$(aws ec2 describe-managed-prefix-lists --filters Name=prefix-list-name,Values=tc-cloudflare-v4 --query 'PrefixLists[0].PrefixListId' --output text)
